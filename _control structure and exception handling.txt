@@ -1,0 +1,94 @@
+﻿-- Step 1: Create tables (if not already present)
+CREATE TABLE Borrower (
+  Roll_no INT,
+  Name VARCHAR(50),
+  Date_of_Issue DATE,
+  Name_of_Book VARCHAR(50),
+  Status CHAR(1)
+);
+
+
+CREATE TABLE Fine (
+  Roll_no INT,
+  Date_F DATE,
+  Amt INT
+);
+
+
+-- Step 2: Insert sample data
+INSERT INTO Borrower VALUES
+(1, 'Ravi', '2024-10-10', 'DBMS', 'I'),
+(2, 'Sneha', '2024-09-01', 'OS', 'I'),
+(3, 'Amit', '2024-10-15', 'CN', 'I');
+
+
+-- Step 3: Change delimiter for procedure definition
+DELIMITER //
+
+
+-- Step 4: Create stored procedure
+CREATE PROCEDURE calc_fine(
+    IN p_roll INT,
+    IN p_book VARCHAR(50)
+)
+BEGIN
+    DECLARE v_date_of_issue DATE;
+    DECLARE v_days INT;
+    DECLARE v_fine INT DEFAULT 0;
+
+
+    -- Exception handler
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        SELECT 'Error: Invalid input or missing data' AS message;
+    END;
+
+
+    -- Fetch issue date
+    SELECT Date_of_Issue INTO v_date_of_issue
+    FROM Borrower
+    WHERE Roll_no = p_roll AND Name_of_Book = p_book;
+
+
+    -- Calculate days between issue and today
+    SET v_days = DATEDIFF(CURDATE(), v_date_of_issue);
+
+
+    -- Calculate fine using control structure
+    IF v_days <= 14 THEN
+        SET v_fine = 0;
+    ELSEIF v_days BETWEEN 15 AND 30 THEN
+        SET v_fine = (v_days - 14) * 5;
+    ELSEIF v_days > 30 THEN
+        SET v_fine = (16 * 5) + ((v_days - 30) * 50);
+    END IF;
+
+
+    -- Update book status to Returned
+    UPDATE Borrower
+    SET Status = 'R'
+    WHERE Roll_no = p_roll AND Name_of_Book = p_book;
+
+
+    -- Insert fine record if applicable
+    IF v_fine > 0 THEN
+        INSERT INTO Fine (Roll_no, Date_F, Amt)
+        VALUES (p_roll, CURDATE(), v_fine);
+        SELECT CONCAT('Fine applicable: Rs ', v_fine) AS message;
+    ELSE
+        SELECT 'No fine applicable' AS message;
+    END IF;
+END //
+DELIMITER ;
+
+
+-- Step 5: Execute the procedure
+CALL calc_fine(1, 'DBMS');
+
+
+-- Step 6: Verify the Fine table
+SELECT * FROM Fine;
+
+
+-- Step 7: Verify Borrower table (status changed to R)
+SELECT * FROM Borrower;

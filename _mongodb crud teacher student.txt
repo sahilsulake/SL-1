@@ -1,0 +1,76 @@
+﻿// Step 1: Switch to or create database
+use Mahendra;
+
+
+// Step 2: Insert documents into Teachers collection
+db.Teachers.insertMany([
+  { Tname: "Praveen", dno: 101, dname: "Computer", experience: 5, salary: 12000, date_of_joining: "2018-06-10" },
+  { Tname: "Sneha", dno: 102, dname: "IT", experience: 4, salary: 9500, date_of_joining: "2019-03-15" },
+  { Tname: "Rahul", dno: 103, dname: "E&TC", experience: 8, salary: 15000, date_of_joining: "2016-11-20" },
+  { Tname: "Amit", dno: 104, dname: "Computer", experience: 6, salary: 13000, date_of_joining: "2017-08-01" },
+  { Tname: "Priya", dno: 105, dname: "Mechanical", experience: 3, salary: 8000, date_of_joining: "2020-01-10" }
+]);
+
+
+// Step 3: Insert documents into Students collection
+db.Students.insertMany([
+  { Sname: "Ravi", roll_no: 1, class: "SE" },
+  { Sname: "XYZ", roll_no: 2, class: "TE" },
+  { Sname: "Anjali", roll_no: 3, class: "BE" },
+  { Sname: "Karan", roll_no: 4, class: "SE" }
+]);
+
+
+// Step 4: Display Teachers sorted by name
+db.Teachers.find().sort({ Tname: 1 });
+
+
+// Step 5: Find teachers from 'Computer' department
+db.Teachers.find({ dname: "Computer" });
+
+
+// Step 6: Find teachers from specific departments
+db.Teachers.find({ dname: { $in: ["Computer", "IT", "E&TC"] } });
+
+
+// Step 7: Find teachers from selected departments with salary ≥ 10000
+db.Teachers.find({
+  dname: { $in: ["Computer", "IT", "E&TC"] },
+  salary: { $gte: 10000 }
+});
+
+
+// Step 8: Find students using OR condition
+db.Students.find({ $or: [{ roll_no: 2 }, { Sname: "XYZ" }] });
+
+
+// Step 9: Update one teacher’s experience
+db.Teachers.updateOne(
+  { Tname: "Praveen" },
+  { $set: { experience: 10 } },
+  { upsert: true }
+);
+
+
+// Step 10: Update department name
+db.Teachers.updateMany(
+  { dname: "IT" },
+  { $set: { dname: "COMP" } }
+);
+
+
+// Step 11: Project specific fields (name and experience)
+db.Teachers.find({}, { _id: 0, Tname: 1, experience: 1 });
+
+
+// Step 12: Delete teachers from a specific department
+db.Teachers.deleteMany({ dname: "IT" });
+
+
+// Step 13: Sort and limit results
+db.Teachers.find().sort({ Tname: 1 }).limit(3).pretty();
+
+
+// Step 14: Display all documents
+db.Teachers.find().pretty();
+db.Students.find().pretty();

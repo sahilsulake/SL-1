@@ -1,0 +1,87 @@
+﻿ll// Step 1: Switch to database (creates if not exists)
+use libraryDB;
+
+
+// Step 2: Insert sample data into books collection
+db.books.insertMany([
+  { title: "The Alchemist", author: "Paulo Coelho", genre: "Fiction", price: 400, published_date: new Date("1988-04-15") },
+  { title: "Atomic Habits", author: "James Clear", genre: "Self-Help", price: 550, published_date: new Date("2018-10-16") },
+  { title: "The Da Vinci Code", author: "Dan Brown", genre: "Mystery", price: 700, published_date: new Date("2003-03-18") },
+  { title: "Angels and Demons", author: "Dan Brown", genre: "Mystery", price: 650, published_date: new Date("2000-05-01") },
+  { title: "Becoming", author: "Michelle Obama", genre: "Non-Fiction", price: 850, published_date: new Date("2018-11-13") },
+  { title: "Harry Potter", author: "J.K. Rowling", genre: "Fiction", price: 600, published_date: new Date("1997-06-26") },
+  { title: "Deep Work", author: "Cal Newport", genre: "Self-Help", price: 500, published_date: new Date("2016-01-05") },
+  { title: "Inferno", author: "Dan Brown", genre: "Mystery", price: 750, published_date: new Date("2013-05-14") }
+]);
+
+
+// ✅ Check inserted data
+db.books.find().pretty();
+
+
+// ---------------------------------------------------------------------------
+// 1️⃣ Find the average price of all books
+db.books.aggregate([
+  { $group: { _id: null, average_price: { $avg: "$price" } } }
+]);
+// Output: { "_id": null, "average_price": 637.5 }
+
+
+// ---------------------------------------------------------------------------
+// 2️⃣ Find the count of books in each genre
+db.books.aggregate([
+  { $group: { _id: "$genre", total_books: { $sum: 1 } } }
+]);
+// Output example: { "_id": "Mystery", "total_books": 3 }
+
+
+// ---------------------------------------------------------------------------
+// 3️⃣ For each genre, find the most expensive book
+db.books.aggregate([
+  { $sort: { price: -1 } },
+  { $group: { 
+      _id: "$genre", 
+      most_expensive_book: { $first: "$title" },
+      max_price: { $first: "$price" }
+  } }
+]);
+// Output example: { "_id": "Mystery", "most_expensive_book": "Inferno", "max_price": 750 }
+
+
+// ---------------------------------------------------------------------------
+// 4️⃣ Find the authors who have written maximum books
+db.books.aggregate([
+  { $group: { _id: "$author", total_books: { $sum: 1 } } },
+  { $sort: { total_books: -1 } },
+  { $limit: 1 }
+]);
+// Output example: { "_id": "Dan Brown", "total_books": 3 }
+
+
+// ---------------------------------------------------------------------------
+// 5️⃣ Sort the books by published_date in descending order (latest first)
+db.books.find().sort({ published_date: -1 });
+// Output: Books sorted from most recent to oldest
+
+
+// ---------------------------------------------------------------------------
+// 6️⃣ Sort the books by price in ascending order
+db.books.find().sort({ price: 1 });
+// Output: Books sorted from cheapest to most expensive
+
+
+// ---------------------------------------------------------------------------
+// 7️⃣ Create an index on the title of the book and describe the index details
+db.books.createIndex({ title: 1 });
+
+
+// Check index details
+db.books.getIndexes();
+
+
+// Output example:
+// [
+//   { v: 2, key: { _id: 1 }, name: "_id_" },
+//   { v: 2, key: { title: 1 }, name: "title_1" }
+// ]
+// ---------------------------------------------------------------------------

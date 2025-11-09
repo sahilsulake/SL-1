@@ -1,0 +1,89 @@
+SHOW DATABASES;
+
+CREATE DATABASE practical;
+
+USE practical;
+
+CREATE TABLE stud (
+  rno INT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(20),
+  age INT,
+  marks INT
+);
+
+DESC stud;
+
+ALTER TABLE stud MODIFY age INT NOT NULL;
+
+DESC stud;
+
+INSERT INTO stud(name, age, marks) VALUES ('Shital', 18, 85);
+INSERT INTO stud(name, age, marks) VALUES ('Sakshi', 18, 82);
+INSERT INTO stud(name, age, marks) VALUES ('Sanket', 19, 80);
+INSERT INTO stud(name, age, marks) VALUES ('Gayatri', 17, 90);
+INSERT INTO stud(name, age, marks) VALUES ('Om', 20, 90);
+
+SELECT * FROM stud;
+
+UPDATE stud SET age = 19 WHERE rno = 4;
+
+SELECT * FROM stud;
+
+DELETE FROM stud WHERE rno = 5;
+
+SELECT * FROM stud;
+
+SELECT * FROM stud WHERE name LIKE 'S%';
+SELECT * FROM stud WHERE name LIKE '%i';
+
+SELECT name AS student_Name FROM stud;
+SELECT name AS student_Name FROM stud ORDER BY name;
+
+SELECT name AS student_Name, marks AS topper FROM stud ORDER BY name LIMIT 3;
+SELECT name AS student_Name, marks AS topper FROM stud ORDER BY marks LIMIT 3;
+
+SELECT rno, name FROM stud WHERE rno >= 2 AND rno <= 3;
+
+ALTER TABLE stud ADD COLUMN city VARCHAR(20);
+
+INSERT INTO stud(name, age, marks, city) VALUES ('Pratik', 21, 55, 'Nashik');
+INSERT INTO stud(name, age, marks, city) VALUES ('Abhishek', 19, 95, 'Nashik');
+INSERT INTO stud(name, age, marks, city) VALUES ('Jacita', 18, 85, 'Nashik');
+INSERT INTO stud(name, age, marks, city) VALUES ('Sonam', 22, 87, 'Sinnar');
+
+UPDATE stud SET city = 'Sinnar' WHERE name = 'Shital';
+
+SELECT * FROM stud;
+
+SELECT MAX(marks) FROM stud;
+SELECT MIN(marks) FROM stud;
+SELECT COUNT(marks) FROM stud;
+SELECT COUNT(marks) FROM stud WHERE marks >= 90;
+SELECT SUM(marks) FROM stud;
+SELECT SUM(marks / 10) FROM stud;
+SELECT AVG(marks) FROM stud;
+
+SELECT age, COUNT(name) FROM stud GROUP BY age;
+SELECT age, MAX(marks) FROM stud GROUP BY age;
+
+SHOW TABLES;
+
+CREATE VIEW stud_view AS SELECT * FROM stud;
+SELECT * FROM stud_view;
+
+CREATE VIEW stud_view2 AS SELECT * FROM stud WHERE city = 'Nashik';
+SELECT * FROM stud_view2;
+
+UPDATE stud_view2 SET marks = 96 WHERE name = 'Pratik';
+
+SELECT * FROM stud_view2;
+
+DROP VIEW stud_view2;
+
+RENAME TABLE stud_view TO view_stud;
+
+SELECT * FROM view_stud;
+
+CREATE INDEX nameindex ON stud(name);
+
+SHOW INDEX FROM stud;

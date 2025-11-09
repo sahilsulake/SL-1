@@ -1,0 +1,40 @@
+﻿k// Step 1: Switch to or create the database
+use Mahendra;
+
+
+// Step 2: Create and insert sample data into the "customer" collection
+db.customer.insertMany([
+  { cid: 1, cname: "Ravi Kumar", amount: 2000, product_name: "Mobile" },
+  { cid: 1, cname: "Ravi Kumar", amount: 1500, product_name: "Headphones" },
+  { cid: 2, cname: "Sneha Patil", amount: 3000, product_name: "Laptop" },
+  { cid: 2, cname: "Sneha Patil", amount: 1000, product_name: "Mouse" },
+  { cid: 3, cname: "Amit Desai", amount: 2500, product_name: "Tablet" },
+  { cid: 3, cname: "Amit Desai", amount: 500, product_name: "Charger" },
+  { cid: 1, cname: "Ravi Kumar", amount: 1000, product_name: "Power Bank" }
+]);
+
+
+// Step 3: Define the Map function
+// Emits (key, value) pairs: (Customer Name, Amount)
+var mapFunction = function() {
+  emit(this.cname, this.amount);
+};
+
+
+// Step 4: Define the Reduce function
+// Sums all amounts for each customer
+var reduceFunction = function(customerName, amounts) {
+  return Array.sum(amounts);
+};
+
+
+// Step 5: Execute the MapReduce operation
+db.customer.mapReduce(
+  mapFunction,
+  reduceFunction,
+  { out: "customer_summary" }
+);
+
+
+// Step 6: View summarized total amount spent by each customer
+db.customer_summary.find().pretty();

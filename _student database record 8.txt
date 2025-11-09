@@ -1,0 +1,129 @@
+﻿-- Step 1: Create and select database
+CREATE DATABASE StudentDB;
+USE StudentDB;
+
+
+-- Step 2: Create Student table
+CREATE TABLE Student (
+    Student_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Student_Name VARCHAR(50) NOT NULL,
+    Class VARCHAR(10),
+    Address VARCHAR(100)
+);
+
+
+-- Step 3: Create Subject table
+CREATE TABLE Subject (
+    Subject_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Subject_Name VARCHAR(50)
+);
+
+
+-- Step 4: Create Enrollment table (with foreign keys)
+CREATE TABLE Enrollment (
+    Enrollment_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Student_ID INT,
+    Subject_ID INT,
+    Grade VARCHAR(5),
+    FOREIGN KEY (Student_ID) REFERENCES Student(Student_ID),
+    FOREIGN KEY (Subject_ID) REFERENCES Subject(Subject_ID)
+);
+
+
+-- Step 5: Create Attendance table (with foreign key)
+CREATE TABLE Attendance (
+    Attendance_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Student_ID INT,
+    Total_Classes INT,
+    Classes_Attended INT,
+    FOREIGN KEY (Student_ID) REFERENCES Student(Student_ID)
+);
+
+
+-- Step 6: Insert sample data into Student
+INSERT INTO Student (Student_Name, Class, Address) VALUES
+('Ravi Sharma', '10A', 'Pune'),
+('Sneha Patil', '10A', 'Mumbai'),
+('Amit Desai', '10B', 'Nashik');
+
+
+-- Step 7: Insert sample data into Subject
+INSERT INTO Subject (Subject_Name) VALUES
+('Mathematics'),
+('Science'),
+('English');
+
+
+-- Step 8: Insert data into Enrollment (linking Students and Subjects)
+INSERT INTO Enrollment (Student_ID, Subject_ID, Grade) VALUES
+(1, 1, 'A'),
+(1, 2, 'B'),
+(2, 1, 'A'),
+(3, 3, 'C');
+
+
+-- Step 9: Insert Attendance data
+INSERT INTO Attendance (Student_ID, Total_Classes, Classes_Attended) VALUES
+(1, 50, 45),
+(2, 50, 48),
+(3, 50, 30);
+
+
+-- Step 10: Create View to show performance & attendance summary
+CREATE VIEW Student_Performance_View AS
+SELECT 
+    s.Student_ID,
+    s.Student_Name,
+    s.Class,
+    sub.Subject_Name,
+    e.Grade,
+    a.Classes_Attended,
+    a.Total_Classes,
+    ROUND((a.Classes_Attended / a.Total_Classes) * 100, 2) AS Attendance_Percentage
+FROM Student s
+JOIN Enrollment e ON s.Student_ID = e.Student_ID
+JOIN Subject sub ON e.Subject_ID = sub.Subject_ID
+JOIN Attendance a ON s.Student_ID = a.Student_ID;
+
+
+-- Step 11: Display data from the View
+SELECT * FROM Student_Performance_View;
+
+
+-- Step 12: Create a sequence table for manual Student ID generation
+CREATE TABLE Student_Seq (
+    Next_ID INT
+);
+
+
+-- Step 13: Initialize sequence starting value
+INSERT INTO Student_Seq VALUES (1001);
+
+
+-- Step 14: Create stored procedure to get next Student ID
+DELIMITER //
+CREATE PROCEDURE next_student_id(OUT new_id INT)
+BEGIN
+    UPDATE Student_Seq SET Next_ID = Next_ID + 1;
+    SELECT Next_ID INTO new_id FROM Student_Seq;
+END //
+DELIMITER ;
+
+
+-- Step 15: Test sequence generator
+CALL next_student_id(@id);
+SELECT @id AS Generated_Student_ID;
+
+
+-- Step 16: Create an index on Student_Name
+CREATE INDEX idx_student_name ON Student(Student_Name);
+
+
+-- Step 17: Test index by searching for a specific student
+SELECT * FROM Student WHERE Student_Name = 'Ravi Sharma';
+
+
+-- Step 18: Display created objects
+SHOW TABLES;
+SHOW FULL TABLES WHERE Table_type = 'VIEW';
+SHOW INDEX FROM Student;
